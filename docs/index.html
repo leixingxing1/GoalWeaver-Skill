@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GoalWeaver 织径 · Embodied Data Diagnosis Skill</title>
+<meta name="description" content="GoalWeaver: an agent skill that diagnoses offline robot and embodied-AI datasets before training. Brain-inspired Decision & Embodied Intelligence Lab, Xi'an Jiaotong University.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=ZCOOL+QingKe+HuangYou&display=swap">
+<script>
+  (function () {
+    var l = 'en';
+    try { l = localStorage.getItem('gw-lang') || ''; } catch (e) { l = ''; }
+    if (!l) l = (navigator.language || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+    document.documentElement.setAttribute('data-lang', l);
+    document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
+  })();
+</script>
+<style>
+:root {
+  color-scheme: dark;
+  --night: #070C1D; --night-2: #0C1330; --night-3: #111B3F; --line: rgba(140, 160, 230, 0.22); --line-2: rgba(140, 160, 230, 0.12);
+  --ink: #E6ECFF; --muted: #AEB9DA; --dim: #7F8DB5; --accent: #5C74FF; --accent-2: #6E84FF; --peri: #9FB1FF; --cyan: #6FE3E8;
+  --good: #5FD09C; --warn: #F0B45A; --bad: #FF7A92;
+  --paper: #EDF0F4; --paper-ink: #17223A; --paper-muted: #4B5872; --paper-line: #D3DAE4;
+  --font: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-tech: "Orbitron", "Bahnschrift", "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+  --font-cn: "ZCOOL QingKe HuangYou", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+*, *::before, *::after { box-sizing: inherit; }
+html { scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 72px); scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+html[data-lang="zh"] .en, html[data-lang="en"] .zh { display: none !important; }
+body { margin: 0; background: var(--night); color: var(--ink); font: 16px/1.75 var(--font); -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: rgba(7, 12, 29, 0.86); }
+a { color: var(--peri); }
+h1, h2, h3 { margin: 0; line-height: 1.25; }
+p { margin: 0 0 0.8em; }
+code, pre { font-family: var(--font-mono); }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+/* header */
+.org { background: #050918; border-bottom: 1px solid var(--line-2); font-size: 12.5px; color: var(--dim); }
+.org .wrap { display: flex; gap: 14px; align-items: center; min-height: 30px; flex-wrap: wrap; }
+.org b { color: var(--ink); font-weight: 600; }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: rgba(7, 12, 29, 0.86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line-2); }
+.top .wrap { display: flex; align-items: center; gap: 22px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.brand img { width: 30px; height: 30px; }
+.brand b { font-family: var(--font-cn); font-weight: 400; font-size: 22px; letter-spacing: 0.06em; }
+.brand span { font-family: var(--font-tech); font-size: 13px; letter-spacing: 0.08em; color: var(--peri); }
+.nav { display: flex; gap: 2px; flex: 1; overflow-x: auto; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { color: var(--muted); text-decoration: none; padding: 6px 12px; border-radius: 999px; font-size: 14px; white-space: nowrap; }
+.nav a:hover { color: var(--ink); background: rgba(92, 116, 255, 0.14); }
+.tools { display: flex; gap: 8px; align-items: center; }
+.lang { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px; padding: 5px 12px; font: 600 13px var(--font); cursor: pointer; }
+.lang:hover { border-color: var(--peri); }
+.gh { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 600; }
+.gh:hover { border-color: var(--peri); }
+.gh svg { width: 16px; height: 16px; fill: currentColor; }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 10px; font-weight: 700; font-size: 15px; text-decoration: none; border: 1px solid transparent; cursor: pointer; }
+.btn-glow { background: var(--accent); color: #fff; box-shadow: 0 0 0 1px rgba(160, 180, 255, 0.45), 0 10px 32px rgba(80, 105, 255, 0.45); }
+.btn-glow:hover { background: var(--accent-2); }
+.btn-ghost { color: var(--ink); border-color: var(--line); background: rgba(255, 255, 255, 0.02); }
+.btn-ghost:hover { border-color: var(--peri); }
+
+/* hero */
+.hero { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line-2); }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 50% 70% at 72% 48%, rgba(84, 112, 255, 0.18), transparent 100%), radial-gradient(ellipse 30% 40% at 12% 90%, rgba(111, 227, 232, 0.08), transparent 100%); }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; align-items: center; padding: 60px 0 56px; }
+.badge { display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 999px; border: 1px solid rgba(160, 180, 255, 0.35); background: rgba(92, 116, 255, 0.12); color: #D6DEFA; font-size: 13.5px; font-weight: 600; letter-spacing: 0.04em; margin-bottom: 24px; }
+.badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); animation: pulse 2.4s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(111, 227, 232, 0.6); } 70% { box-shadow: 0 0 0 10px rgba(111, 227, 232, 0); } 100% { box-shadow: 0 0 0 0 rgba(111, 227, 232, 0); } }
+.title .cn { display: block; font-family: var(--font-cn); font-weight: 400; font-size: clamp(60px, 8vw, 104px); letter-spacing: 0.08em; line-height: 1; color: #fff; }
+.title .tech { display: block; font-family: var(--font-tech); font-weight: 800; font-size: clamp(24px, 3.2vw, 40px); letter-spacing: 0.08em; margin-top: 14px; background: linear-gradient(90deg, var(--peri), var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.title .tech small { font-size: 0.5em; letter-spacing: 0.14em; margin-left: 10px; vertical-align: middle; }
+.mission { font-size: clamp(19px, 1.9vw, 24px); font-weight: 700; color: #fff; margin: 22px 0 12px; line-height: 1.45; }
+.lede { color: var(--muted); max-width: 34em; font-size: 16px; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.creds { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 26px; color: var(--dim); font-size: 13.5px; }
+.creds b { font-family: var(--font-tech); font-size: 13px; letter-spacing: 0.08em; color: var(--ink); padding: 4px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.stage { position: relative; }
+.stage canvas { display: block; width: 100%; height: clamp(340px, 42vw, 520px); }
+.term { position: absolute; left: 4%; bottom: 2%; width: min(420px, 86%); background: rgba(9, 14, 34, 0.88); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font: 12.5px/1.65 var(--font-mono); color: #C9D3F5; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45); }
+.term .p { color: var(--cyan); }
+.term .k { color: var(--warn); }
+.term .g { color: var(--good); }
+.term .b { color: var(--bad); }
+.term .dots { display: flex; gap: 6px; margin-bottom: 8px; }
+.term .dots i { width: 9px; height: 9px; border-radius: 50%; background: #2B3854; }
+.stage-cap { color: var(--dim); font-size: 13px; margin-top: 10px; }
+
+/* sections */
+.band { padding: 84px 0; position: relative; }
+.band h2 { font-family: var(--font-cn); font-weight: 400; font-size: clamp(30px, 3.4vw, 42px); letter-spacing: 0.04em; position: relative; margin-bottom: 14px; }
+html[data-lang="en"] .band h2 { font-family: var(--font); font-weight: 800; letter-spacing: 0; }
+.band h2::before { content: attr(data-ghost); position: absolute; left: -4px; top: -0.95em; font-family: var(--font-tech); font-weight: 800; font-size: 1.9em; color: currentColor; opacity: 0.06; white-space: nowrap; pointer-events: none; }
+.lead { color: var(--muted); max-width: 46em; font-size: 17px; margin-bottom: 34px; }
+.light { background: var(--paper); color: var(--paper-ink); }
+.light .lead, .light p { color: var(--paper-muted); }
+.light a { color: #2B3BB5; }
+.grid-bg { background-image: radial-gradient(rgba(140, 160, 255, 0.10) 1px, transparent 1px); background-size: 22px 22px; }
+
+/* research → embodied weave */
+.weave { display: grid; grid-template-columns: 1fr 64px 1.05fr 64px 1.15fr; align-items: stretch; row-gap: 14px; }
+.weave .hd { font-size: 12.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--dim); padding: 0 4px 6px; }
+.weave .cell { border: 1px solid var(--line); background: rgba(13, 20, 48, 0.72); border-radius: 12px; padding: 14px 16px; }
+.weave .cell h3 { font-size: 16px; margin-bottom: 4px; color: #fff; }
+.weave .cell p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.weave .r { border-left: 3px solid var(--peri); }
+.weave .d { border-left: 3px solid var(--cyan); }
+.weave .e { border-left: 3px solid var(--good); background: rgba(16, 36, 40, 0.55); }
+.weave .thread { position: relative; }
+.weave .thread::before { content: ""; position: absolute; left: 6px; right: 6px; top: 50%; height: 2px; background: linear-gradient(90deg, rgba(159, 177, 255, 0.2), rgba(111, 227, 232, 0.9)); }
+.weave .thread::after { content: ""; position: absolute; right: 4px; top: calc(50% - 4px); border: 5px solid transparent; border-left: 7px solid var(--cyan); border-right: 0; }
+
+/* features */
+.feats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line-2); }
+.feat { padding: 26px 26px 26px 0; border-bottom: 1px solid var(--line-2); }
+.feat:not(:nth-child(3n + 1)) { padding-left: 26px; border-left: 1px solid var(--line-2); }
+.feat .ic { font-size: 22px; }
+.feat h3 { font-size: 18px; margin: 8px 0 8px; color: #fff; }
+.feat p { color: var(--muted); font-size: 14.5px; margin: 0; }
+
+/* embodiments */
+.bodies { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+.body svg { width: 100%; height: 84px; color: var(--paper-ink); }
+.body h3 { font-size: 18px; margin: 10px 0 6px; }
+.body p { font-size: 14.5px; margin: 0 0 8px; }
+.body code { font-size: 12.5px; background: #E2E6FA; color: #22309A; padding: 2px 7px; border-radius: 6px; }
+.fmts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 34px; align-items: center; }
+.fmts span.l { font-weight: 700; margin-right: 6px; }
+.fmts b { font-weight: 600; font-size: 13.5px; background: #fff; border: 1px solid var(--paper-line); padding: 4px 12px; border-radius: 999px; color: var(--paper-ink); }
+.note { margin-top: 26px; padding: 14px 18px; border-left: 4px solid #2B3BB5; background: #fff; border-radius: 0 10px 10px 0; color: var(--paper-muted); font-size: 14.5px; }
+
+/* gallery */
+.shots { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; }
+.shot { margin: 0; grid-column: span 6; }
+.shot.big { grid-column: span 12; }
+.shot.third { grid-column: span 4; }
+.shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); background: #0A1026; }
+.shot figcaption { color: var(--muted); font-size: 14px; margin-top: 10px; }
+.shot figcaption b { color: #fff; }
+
+/* pipeline */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; counter-reset: s; }
+.steps li { counter-increment: s; position: relative; padding-top: 46px; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 800 15px var(--font-tech); color: var(--night); background: linear-gradient(135deg, var(--peri), var(--cyan)); }
+.steps li:not(:last-child)::after { content: ""; position: absolute; left: 42px; right: -10px; top: 17px; height: 1px; background: var(--line); }
+.steps h3 { font-size: 17px; margin-bottom: 6px; color: #fff; }
+.steps p { color: var(--muted); font-size: 14.5px; margin: 0; }
+.steps code { font-size: 12.5px; color: var(--cyan); }
+
+/* install */
+.inst { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; }
+.code { position: relative; background: #050918; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; overflow-x: auto; font: 13.5px/1.7 var(--font-mono); color: #C9D3F5; margin: 0 0 18px; }
+.code .c { color: var(--dim); }
+.copy { position: absolute; right: 10px; top: 10px; border: 1px solid var(--line); background: var(--night-3); color: var(--muted); border-radius: 8px; padding: 3px 10px; font: 600 12px var(--font); cursor: pointer; }
+.copy:hover { color: #fff; }
+.prompts { display: grid; gap: 12px; }
+.prompt { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: rgba(13, 20, 48, 0.72); color: #D6DEFA; font-size: 15px; }
+.prompt::before { content: "›"; color: var(--cyan); font-weight: 800; margin-right: 8px; }
+.inst h3 { font-size: 18px; margin: 0 0 12px; }
+.platforms { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 6px; }
+.platforms td { border-top: 1px solid var(--line-2); padding: 10px 8px 10px 0; color: var(--muted); vertical-align: top; }
+.platforms td:first-child { color: #fff; font-weight: 700; white-space: nowrap; }
+.platforms code { color: var(--cyan); font-size: 12.5px; }
+
+/* lab */
+.lab { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 44px; align-items: start; }
+.contact { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.contact li { display: flex; gap: 12px; align-items: baseline; border-bottom: 1px solid var(--line-2); padding-bottom: 10px; }
+.contact li span { color: var(--dim); min-width: 5.5em; font-size: 14px; }
+.contact a { color: #fff; text-decoration: none; border-bottom: 1px solid rgba(159, 177, 255, 0.5); }
+.contact a:hover { border-color: var(--cyan); }
+.foot { border-top: 1px solid var(--line-2); padding: 26px 0 40px; color: var(--dim); font-size: 13px; }
+.foot .wrap { display: flex; flex-wrap: wrap; gap: 18px; }
+.foot a { color: var(--muted); }
+
+@media (max-width: 980px) {
+  .hero-grid, .lab, .inst { grid-template-columns: minmax(0, 1fr); }
+  .weave { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+  .weave .hd, .weave .thread { display: none; }
+  .weave .r { margin-top: 16px; }
+  .feats { grid-template-columns: 1fr 1fr; }
+  .feat, .feat:not(:nth-child(3n + 1)) { padding: 22px 18px 22px 0; border-left: 0; }
+  .bodies { grid-template-columns: 1fr 1fr; }
+  .steps { grid-template-columns: 1fr 1fr; }
+  .steps li::after { display: none; }
+  .shot, .shot.third { grid-column: span 12; }
+  .term { position: static; width: 100%; margin-top: 10px; }
+}
+@media (max-width: 620px) {
+  .nav { display: none; }
+  .feats, .bodies, .steps { grid-template-columns: minmax(0, 1fr); }
+  .platforms td:first-child { white-space: normal; }
+  .band { padding: 60px 0; }
+  .org .en-full { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="org"><div class="wrap"><b class="zh">西安交通大学 人工智能学院</b><b class="en">School of Artificial Intelligence, Xi’an Jiaotong University</b><span class="zh">类脑决策与具身智能实验室</span><span class="en en-full">Brain-inspired Decision &amp; Embodied Intelligence Lab</span></div></div>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="GoalWeaver"><img src="assets/logo.svg" alt=""><b>织径</b><span>GOALWEAVER</span></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#research"><span class="en">Highlights</span><span class="zh">亮点</span></a>
+      <a href="#embodied"><span class="en">Embodied data</span><span class="zh">具身数据</span></a>
+      <a href="#scenes"><span class="en">Real scenes</span><span class="zh">真实场景</span></a>
+      <a href="#how"><span class="en">How it works</span><span class="zh">工作流程</span></a>
+      <a href="#install"><span class="en">Install</span><span class="zh">安装使用</span></a>
+      <a href="#contact"><span class="en">Contact</span><span class="zh">联系我们</span></a>
+    </nav>
+    <div class="tools">
+      <button class="lang" id="lang" type="button" aria-label="Switch language"><span class="en">中文</span><span class="zh">EN</span></button>
+      <a class="gh" href="https://github.com/leixingxing1/GoalWeaver-Skill"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="badge"><i></i><span class="en">Agent skill · Claude &amp; Codex</span><span class="zh">Agent Skill · 支持 Claude 与 Codex</span></p>
+        <h1 class="title"><span class="cn">织径</span><span class="tech">GoalWeaver<small>SKILL</small></span></h1>
+        <p class="mission"><span class="en">Diagnose robot data before you train.</span><span class="zh">训练之前，先给机器人数据做体检。</span></p>
+        <p class="lede"><span class="en">Built on our research in offline goal-conditioned RL and brain-inspired decision making. Your coding agent checks which goals a dataset can teach, how many demonstrations must be stitched, whether the recording is broken, and which algorithm to try first. LeRobot, ALOHA-style teleoperation, OGBench, D4RL and Minari data load directly.</span><span class="zh">源自我们在离线目标条件强化学习与类脑决策上的研究。你的编程 agent 会检查：这份数据能教会哪些目标、要把几段示范拼起来、录制有没有坏、该先试哪种算法。LeRobot、ALOHA 式遥操作、OGBench、D4RL 与 Minari 数据都能直接读取。</span></p>
+        <div class="cta">
+          <a class="btn btn-glow" href="#install"><span class="en">Install the skill</span><span class="zh">安装 Skill</span></a>
+          <a class="btn btn-ghost" href="app/"><span class="en">Open the live platform</span><span class="zh">打开在线平台</span></a>
+        </div>
+        <div class="creds"><span class="en">Our research appears at</span><span class="zh">研究成果发表于</span><b>AAAI</b><b>ICML</b><b>ICIP</b></div>
+      </div>
+      <div class="stage">
+        <canvas id="weave" aria-label="Animated reachability graph: trajectories woven from a start pose to goals, coloured by how many hops away they are" role="img"></canvas>
+        <div class="term" aria-hidden="true">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <div><span class="p">›</span> <span class="en">Use goalweaver to check my SO-100 demos before training ACT.</span><span class="zh">用 goalweaver 体检我的 SO-100 示范，再训练 ACT。</span></div>
+          <div><span class="k">grade B 72</span> · 61 episodes · <span class="en">absolute joint targets</span><span class="zh">绝对关节目标</span></div>
+          <div><span class="b">!</span> <span class="en">2 encoder freezes · 1 duplicate episode</span><span class="zh">2 段编码器冻结 · 1 条重复 episode</span></div>
+          <div><span class="k">!</span> <span class="en">Markov gain 0.55 → action chunking</span><span class="zh">马尔可夫增益 0.55 → action chunking</span></div>
+          <div><span class="g">✓</span> <span class="en">cleaned.npz written and re-checked</span><span class="zh">已写出 cleaned.npz 并完成复查</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band grid-bg" id="research">
+    <div class="wrap">
+      <h2 data-ghost="Highlights"><span class="en">From our research to embodied data</span><span class="zh">从我们的研究方向，延伸到具身数据</span></h2>
+      <p class="lead"><span class="en">Our lab studies how agents form goal-directed behaviour from limited, imperfect experience. Each idea from that work becomes a check you can run on a robot dataset in minutes.</span><span class="zh">我们研究智能体如何从有限、不完美的经验中形成目标导向的行为。这些研究里的每个思想，都变成了几分钟内就能在机器人数据上跑完的一项检查。</span></p>
+      <div class="weave" role="table" aria-label="Research idea, diagnosis, meaning for embodied AI">
+        <div class="hd" role="columnheader"><span class="en">Research idea</span><span class="zh">研究思想</span></div><div></div>
+        <div class="hd" role="columnheader"><span class="en">GoalWeaver diagnosis</span><span class="zh">织径的诊断</span></div><div></div>
+        <div class="hd" role="columnheader"><span class="en">What it tells an embodied-AI team</span><span class="zh">对具身团队意味着什么</span></div>
+
+        <div class="cell r"><h3><span class="en">Goal reachability</span><span class="zh">目标可达性</span></h3><p><span class="en">Which goals are reachable from experience alone</span><span class="zh">只靠经验能到达哪些目标</span></p></div><div class="thread"></div>
+        <div class="cell d"><h3><span class="en">Reachability graph</span><span class="zh">可达性图谱</span></h3><p>R = Σ p<sub>i</sub>p<sub>j</sub>·1[H<sub>ij</sub> ≥ 0]</p></div><div class="thread"></div>
+        <div class="cell e"><h3><span class="en">What the data can teach at all</span><span class="zh">数据到底能教会什么</span></h3><p><span class="en">Poses, object placements or places with no recorded path, and regions the robot enters but never leaves.</span><span class="zh">哪些位姿、物体位置或地点在数据里无路可走，哪些区域进得去、出不来。</span></p></div>
+
+        <div class="cell r"><h3><span class="en">Trajectory stitching</span><span class="zh">轨迹拼接</span></h3><p><span class="en">Composing sub-optimal pieces into long-horizon behaviour</span><span class="zh">把次优片段拼成长程行为</span></p></div><div class="thread"></div>
+        <div class="cell d"><h3><span class="en">Stitching depth</span><span class="zh">拼接深度</span></h3><p><span class="en">1, 2, 3, 4+ trajectory segments per goal</span><span class="zh">每个目标需要 1、2、3、4+ 段轨迹</span></p></div><div class="thread"></div>
+        <div class="cell e"><h3><span class="en">Can short teleop demos be combined?</span><span class="zh">短的遥操作示范能不能拼起来用</span></h3><p><span class="en">And which methods can do it: HIQL 94% vs CRL 53% on the same OGBench stitch data.</span><span class="zh">以及哪些方法能拼：同一份 OGBench stitch 数据上 HIQL 94%，CRL 53%。</span></p></div>
+
+        <div class="cell r"><h3><span class="en">Hindsight relabelling</span><span class="zh">后见目标重标注</span></h3><p><span class="en">Any future state can serve as a goal</span><span class="zh">任何未来状态都能当作目标</span></p></div><div class="thread"></div>
+        <div class="cell d"><h3><span class="en">Hindsight Markov test</span><span class="zh">后见马尔可夫检验</span></h3><p>gain = 1 − e(s, g, a<sub>t−1</sub>) ⁄ e(s, g)</p></div><div class="thread"></div>
+        <div class="cell e"><h3><span class="en">Teleop intent shows up</span><span class="zh">识别遥操作意图</span></h3><p><span class="en">Strong gain means single-step policies will struggle; use action chunking or diffusion policies (ACT, Diffusion Policy).</span><span class="zh">增益高说明单步策略会吃亏，应改用 action chunking 或扩散策略（ACT、Diffusion Policy）。</span></p></div>
+
+        <div class="cell r"><h3><span class="en">Purposeful vs exploratory decisions</span><span class="zh">有目的与探索性的决策</span></h3><p><span class="en">Brain-inspired view of goal-directed behaviour</span><span class="zh">类脑视角下的目标导向行为</span></p></div><div class="thread"></div>
+        <div class="cell d"><h3><span class="en">Directedness &amp; coverage growth</span><span class="zh">目的性与覆盖增长</span></h3><p><span class="en">1 = purposeful, ≈ 0.25 = random walk</span><span class="zh">1 为有目的，约 0.25 为随机游走</span></p></div><div class="thread"></div>
+        <div class="cell e"><h3><span class="en">Play data or expert data?</span><span class="zh">是 play 数据还是专家数据</span></h3><p><span class="en">And whether recording more of the same is still worth the operator’s time.</span><span class="zh">以及再让操作员录同类数据还值不值。</span></p></div>
+
+        <div class="cell r"><h3><span class="en">Temporal distance</span><span class="zh">时间距离</span></h3><p><span class="en">How many steps separate a state from a goal</span><span class="zh">一个状态离目标还有几步</span></p></div><div class="thread"></div>
+        <div class="cell d"><h3><span class="en">Contrastive deep check (GPU)</span><span class="zh">对比式深度体检（GPU）</span></h3><p>f(s, g) = φ(s)<sup>⊤</sup>ψ(g) ⁄ √d</p></div><div class="thread"></div>
+        <div class="cell e"><h3><span class="en">Demonstrations that wander or fail</span><span class="zh">找出徘徊和失败的示范</span></h3><p><span class="en">Episodes that do not progress toward their own final state are flagged one by one.</span><span class="zh">没有朝自身终点前进的 episode 会被逐条标出。</span></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="features">
+    <div class="wrap">
+      <h2 data-ghost="Skill"><span class="en">What the skill does for real robot data</span><span class="zh">这个 Skill 能为真实机器人数据做什么</span></h2>
+      <p class="lead"><span class="en">One <code>SKILL.md</code> that Claude Code, Claude.ai and Codex follow, backed by a numpy-only engine.</span><span class="zh">一份 Claude Code、Claude.ai 与 Codex 都能遵循的 <code>SKILL.md</code>，背后是只依赖 numpy 的体检引擎。</span></p>
+      <div class="feats">
+        <div class="feat"><div class="ic">🦾</div><h3><span class="en">Speaks teleoperation</span><span class="zh">看得懂遥操作</span></h3><p><span class="en">Detects absolute joint-position actions, measures the follower’s tracking delay, ignores gripper channels for saturation, and accepts episodes that return to a rest pose.</span><span class="zh">识别绝对关节位置动作，测出从臂跟踪延迟，检查饱和时跳过夹爪通道，接受回到静止位姿的 episode。</span></p></div>
+        <div class="feat"><div class="ic">🔍</div><h3><span class="en">Episode-level forensics</span><span class="zh">逐条 episode 排查</span></h3><p><span class="en">Encoder freezes, idle heads and tails, merge duplicates, NaN, spikes, missing boundaries, late action labels, uneven timestamps.</span><span class="zh">编码器冻结、首尾空转、合并重复、NaN、尖刺、漏标边界、动作标签晚一步、时间戳不均匀。</span></p></div>
+        <div class="feat"><div class="ic">🧹</div><h3><span class="en">Clean and re-check</span><span class="zh">清洗并复查</span></h3><p><span class="en">One command writes an OGBench-style <code>.npz</code> and a before / after table.</span><span class="zh">一条命令写出 OGBench 格式的 <code>.npz</code>，并给出清洗前后对比表。</span></p></div>
+        <div class="feat"><div class="ic">📊</div><h3><span class="en">Evidence-grounded prescription</span><span class="zh">有依据的算法处方</span></h3><p><span class="en">GCBC, GCIVL, GCIQL, QRL, CRL and HIQL ranked from the closest of 85 OGBench datasets, with hyperparameters and commands.</span><span class="zh">从 85 个 OGBench 数据集中最相近的一组出发，对 6 种方法排序，并给出超参数与命令。</span></p></div>
+        <div class="feat"><div class="ic">🎯</div><h3><span class="en">Multi-goal evaluation</span><span class="zh">多目标评测</span></h3><p><span class="en">Five start-goal pairs from near to far, including stitched ones, so one lucky task cannot decide the ranking.</span><span class="zh">由近到远 5 组起点—目标对，包含需要拼接的目标，避免挑中一个任务就决定排名。</span></p></div>
+        <div class="feat"><div class="ic">✅</div><h3><span class="en">Verifiable</span><span class="zh">结论可验证</span></h3><p><span class="en">10 known-answer calibration datasets, a self-test, and CI that checks the Python and browser engines agree.</span><span class="zh">10 份答案已知的校准数据、一键自检，CI 检查 Python 与网页引擎结论一致。</span></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band light" id="embodied">
+    <div class="wrap">
+      <h2 data-ghost="Embodied"><span class="en">Built for embodied data</span><span class="zh">面向具身数据</span></h2>
+      <p class="lead"><span class="en">Pick the domain that matches your robot; the skill chooses the right reference datasets and goal space.</span><span class="zh">按机器人形态选择领域，Skill 会选对参照数据集和目标空间。</span></p>
+      <div class="bodies">
+        <article class="body"><svg viewBox="0 0 120 80" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 72h40"/><path d="M40 72V60"/><circle cx="40" cy="56" r="5"/><path d="M43 52l22-18"/><circle cx="67" cy="32" r="4.5"/><path d="M71 31l24 6"/><path d="M95 37l8-8M95 37l8 7"/></g><circle cx="104" cy="54" r="4" fill="#4FA48A"/></svg><h3><span class="en">Robot arms</span><span class="zh">机械臂与双臂</span></h3><p><span class="en">LeRobot SO-100, Koch, ALOHA; OGBench cube, scene, puzzle; Franka play data.</span><span class="zh">LeRobot SO-100、Koch、ALOHA；OGBench cube、scene、puzzle；Franka play 数据。</span></p><code>--domain manipulation</code></article>
+        <article class="body"><svg viewBox="0 0 120 80" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="24" y="38" width="40" height="18" rx="5"/><circle cx="34" cy="60" r="6"/><circle cx="54" cy="60" r="6"/><path d="M44 38V28"/><circle cx="44" cy="25" r="3"/></g><path d="M70 50 C84 50 84 22 104 22" fill="none" stroke="#2A7F9A" stroke-width="2.4" stroke-dasharray="4 4"/><circle cx="104" cy="22" r="4" fill="#4FA48A"/></svg><h3><span class="en">Mobile &amp; legged navigation</span><span class="zh">移动与足式导航</span></h3><p><span class="en">Mobile-base logs, AntMaze and PointMaze style data.</span><span class="zh">移动底盘日志，AntMaze、PointMaze 风格数据。</span></p><code>--domain navigation --goal-dims 0,1</code></article>
+        <article class="body"><svg viewBox="0 0 120 80" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="60" cy="14" r="7"/><path d="M60 21v26"/><path d="M60 27l-16 12M60 27l16 10"/><path d="M60 47l-10 24M60 47l10 24"/></g><path d="M78 38l14-6" stroke="#2A7F9A" stroke-width="2.4" stroke-linecap="round"/><circle cx="95" cy="31" r="4" fill="#4FA48A"/></svg><h3><span class="en">Humanoid &amp; whole body</span><span class="zh">人形与全身控制</span></h3><p><span class="en">Teleoperation and mocap retargeting with high-dimensional states.</span><span class="zh">高维状态的遥操作与动捕重定向数据。</span></p><code>--domain humanoid</code></article>
+        <article class="body"><svg viewBox="0 0 120 80" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 54h30l10-14h22"/><path d="M52 54l-8 16M62 40l10 30"/><circle cx="90" cy="40" r="6"/></g><path d="M14 74h92" stroke="#2A7F9A" stroke-width="2" stroke-dasharray="3 5"/></svg><h3><span class="en">Locomotion</span><span class="zh">运动控制</span></h3><p><span class="en">D4RL and Minari MuJoCo datasets: halfcheetah, hopper, walker.</span><span class="zh">D4RL 与 Minari 的 MuJoCo 数据：halfcheetah、hopper、walker。</span></p><code>--domain locomotion</code></article>
+      </div>
+      <div class="fmts"><span class="l"><span class="en">Loads</span><span class="zh">支持格式</span></span><b>LeRobot v2 / v3</b><b>hf:org/name</b><b>OGBench npz</b><b>D4RL</b><b>Minari HDF5</b><b>ALOHA HDF5*</b><b>npz · csv · json</b></div>
+      <p class="note"><span class="en">The maze in the platform’s training ground is a teaching example that runs in seconds in a browser. It shows why data shape decides which algorithm works; it is not the target data. *ALOHA raw files use a short conversion snippet included in the skill.</span><span class="zh">平台“离线训练场”里的迷宫是一个在浏览器里几秒就能跑完的教学示例，用来说明“数据形态决定算法成败”，并不是目标数据。*ALOHA 原始文件需要用 Skill 中附带的几行代码转换。</span></p>
+    </div>
+  </section>
+
+  <section class="band" id="scenes">
+    <div class="wrap">
+      <h2 data-ghost="In action"><span class="en">See it work</span><span class="zh">实际效果</span></h2>
+      <p class="lead"><span class="en">A real robot recording replayed next to GoalWeaver’s diagnosis, then three examples on calibration data with known answers.</span><span class="zh">先看一段真实机器人录制与织径体检结论的同步回放，再看三个答案已知的校准数据示例。</span></p>
+      <div class="shots">
+        <figure class="shot big"><img class="en" src="assets/demo/real-arm-en.gif" alt="Real recording" loading="lazy" onerror="this.closest('figure').hidden=true"><img class="zh" src="assets/demo/real-arm-zh.gif" alt="真实录制" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption><b><span class="en">Real recording.</span><span class="zh">真实录制。</span></b> <span class="en">lerobot/svla_so101_pickplace: a real SO-101 arm picks up a Lego block. Left, the robot’s camera; right, GoalWeaver’s findings for this episode.</span><span class="zh">lerobot/svla_so101_pickplace：真实 SO-101 机械臂抓起乐高积木。左为机器人相机画面，右为织径对这条 episode 的体检结论。</span></figcaption></figure>
+        <figure class="shot third"><img class="en" src="assets/demo/example-teleop-en.gif" alt="Teleoperation faults" loading="lazy"><img class="zh" src="assets/demo/example-teleop-zh.gif" alt="遥操作故障" loading="lazy"><figcaption><b><span class="en">Teleoperation faults.</span><span class="zh">遥操作故障。</span></b> <span class="en">Injected freeze, idle time and a duplicate episode are all found.</span><span class="zh">注入的冻结、空转和重复 episode 都被找到。</span></figcaption></figure>
+        <figure class="shot third"><img class="en" src="assets/demo/example-reach-en.gif" alt="Reachability and stitching" loading="lazy"><img class="zh" src="assets/demo/example-reach-zh.gif" alt="可达性与拼接" loading="lazy"><figcaption><b><span class="en">Reachability and stitching.</span><span class="zh">可达性与拼接。</span></b> <span class="en">The far goal needs at least four trajectories stitched.</span><span class="zh">远处目标至少需要拼接 4 段轨迹。</span></figcaption></figure>
+        <figure class="shot third"><img class="en" src="assets/demo/example-terrain-en.gif" alt="3-D reachability terrain" loading="lazy"><img class="zh" src="assets/demo/example-terrain-zh.gif" alt="三维可达地形" loading="lazy"><figcaption><b><span class="en">3-D reachability terrain.</span><span class="zh">三维可达地形。</span></b> <span class="en">Height and colour = distance from the start.</span><span class="zh">高度和颜色 = 离起点的距离。</span></figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="band grid-bg" id="how">
+    <div class="wrap">
+      <h2 data-ghost="Workflow"><span class="en">How the skill works</span><span class="zh">Skill 的工作流程</span></h2>
+      <p class="lead"><span class="en">What your agent does after you ask “is this data good enough to train on?”</span><span class="zh">当你问“这份数据能拿来训练吗”，agent 会这样做。</span></p>
+      <ol class="steps">
+        <li><h3><span class="en">Inspect</span><span class="zh">识别</span></h3><p><span class="en">Finds observation, action and episode keys.</span><span class="zh">找出观测、动作与 episode 边界。</span> <code>inspect</code></p></li>
+        <li><h3><span class="en">Diagnose</span><span class="zh">体检</span></h3><p><span class="en">Reachability, stitching, coverage, dynamics, faults.</span><span class="zh">可达性、拼接、覆盖、动力学、故障。</span> <code>analyze</code></p></li>
+        <li><h3><span class="en">Explain</span><span class="zh">解读</span></h3><p><span class="en">Verdict, the two or three fixes that matter most, and why.</span><span class="zh">先给结论，再说最该先处理的两三件事和原因。</span></p></li>
+        <li><h3><span class="en">Clean</span><span class="zh">清洗</span></h3><p><span class="en">Applies the plan and re-checks.</span><span class="zh">执行清洗方案并复查。</span> <code>clean</code></p></li>
+        <li><h3><span class="en">Hand off</span><span class="zh">交付训练</span></h3><p><span class="en">Method ranking, hyperparameters, commands, evaluation goals.</span><span class="zh">方法排序、超参数、命令与评测目标。</span></p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band" id="install">
+    <div class="wrap">
+      <h2 data-ghost="Install"><span class="en">Install and use</span><span class="zh">安装与使用</span></h2>
+      <p class="lead"><span class="en">Python 3.9+ and numpy. Optional: h5py, pandas + pyarrow, huggingface_hub, torch.</span><span class="zh">需要 Python 3.9+ 和 numpy。可选：h5py、pandas + pyarrow、huggingface_hub、torch。</span></p>
+      <div class="inst">
+        <div>
+          <h3><span class="en">Install</span><span class="zh">安装</span></h3>
+<pre class="code"><button class="copy" type="button" data-copy>Copy</button>git clone https://github.com/leixingxing1/GoalWeaver-Skill.git
+cd GoalWeaver-Skill
+./install.sh claude   <span class="c"># Claude Code</span>
+./install.sh codex    <span class="c"># Codex</span>
+./install.sh zip      <span class="c"># dist/goalweaver.zip for Claude.ai</span></pre>
+          <table class="platforms">
+            <tr><td>Claude Code</td><td><code>~/.claude/skills/goalweaver</code></td></tr>
+            <tr><td>Claude.ai</td><td><span class="en">Upload <code>dist/goalweaver.zip</code> under Settings → Capabilities → Skills</span><span class="zh">在 设置 → Capabilities → Skills 上传 <code>dist/goalweaver.zip</code></span></td></tr>
+            <tr><td>Codex</td><td><code>~/.agents/skills/goalweaver</code> · <code>$goalweaver</code></td></tr>
+          </table>
+        </div>
+        <div>
+          <h3><span class="en">Ask your agent</span><span class="zh">直接问 agent</span></h3>
+          <div class="prompts">
+            <div class="prompt"><span class="en">Use goalweaver to check hf:lerobot/svla_so100_stacking before I train ACT.</span><span class="zh">训练 ACT 之前，用 goalweaver 体检 hf:lerobot/svla_so100_stacking。</span></div>
+            <div class="prompt"><span class="en">Clean my teleop recordings in data/pick_place.npz and tell me what changed.</span><span class="zh">清洗 data/pick_place.npz 里的遥操作数据，并告诉我改了什么。</span></div>
+            <div class="prompt"><span class="en">Which offline goal-conditioned RL method should I try first on this data?</span><span class="zh">这份数据应该先试哪种离线目标条件强化学习方法？</span></div>
+          </div>
+<pre class="code" style="margin-top:18px"><button class="copy" type="button" data-copy>Copy</button><span class="c"># or run the CLI yourself</span>
+python scripts/goalweaver.py analyze data.npz --domain manipulation --lang zh</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band grid-bg" id="contact">
+    <div class="wrap lab">
+      <div>
+        <h2 data-ghost="Lab"><span class="en">About the lab</span><span class="zh">关于实验室</span></h2>
+        <p class="lead" style="margin-bottom:18px"><span class="en">The Brain-inspired Decision &amp; Embodied Intelligence Lab at the School of Artificial Intelligence, Xi’an Jiaotong University, studies offline goal-conditioned reinforcement learning, brain-inspired decision making and embodied intelligence: how robots form generalisable goal-directed behaviour from limited, imperfect experience. Our work appears at AAAI, ICML and ICIP.</span><span class="zh">类脑决策与具身智能实验室隶属西安交通大学人工智能学院，研究离线目标条件强化学习、类脑决策与具身智能，关注机器人如何从有限、不完美的经验中形成可泛化的目标导向行为。研究成果发表于 AAAI、ICML、ICIP 等国际会议。</span></p>
+        <p style="color:var(--muted)"><span class="en">We welcome collaboration on embodied datasets, benchmarks and offline goal-conditioned learning.</span><span class="zh">欢迎在具身数据集、基准评测与离线目标条件学习方向开展合作。</span></p>
+<pre class="code"><button class="copy" type="button" data-copy>Copy</button>@software{goalweaver2026,
+  title  = {GoalWeaver: Diagnosing Offline Embodied-AI Data Before Training},
+  author = {{Brain-inspired Decision and Embodied Intelligence Lab, Xi'an Jiaotong University}},
+  year   = {2026},
+  url    = {https://github.com/leixingxing1/GoalWeaver-Skill}
+}</pre>
+      </div>
+      <div>
+        <h2 data-ghost="Contact"><span class="en">Contact</span><span class="zh">联系我们</span></h2>
+        <ul class="contact">
+          <li><span><span class="en">Issues</span><span class="zh">问题反馈</span></span><a href="https://github.com/leixingxing1/GoalWeaver-Skill/issues">GitHub Issues</a></li>
+          <li><span><span class="en">Homepage</span><span class="zh">主页</span></span><a href="https://leixingxing1.github.io">leixingxing1.github.io</a></li>
+          <li><span>GitHub</span><a href="https://github.com/leixingxing1">@leixingxing1</a></li>
+          <li><span><span class="en">Email</span><span class="zh">邮箱</span></span><a href="mailto:leixing@stu.xjtu.edu.cn">leixing@stu.xjtu.edu.cn</a></li>
+        </ul>
+        <div class="cta"><a class="btn btn-glow" href="https://github.com/leixingxing1/GoalWeaver-Skill"><span class="en">Star on GitHub</span><span class="zh">在 GitHub 上点 Star</span></a><a class="btn btn-ghost" href="app/"><span class="en">Live platform</span><span class="zh">在线平台</span></a></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap"><span>© 2026 <span class="en">Brain-inspired Decision &amp; Embodied Intelligence Lab, XJTU</span><span class="zh">西安交通大学 类脑决策与具身智能实验室</span></span><span>MIT License</span><a href="app/"><span class="en">Platform</span><span class="zh">平台</span></a><a href="https://github.com/leixingxing1/GoalWeaver-Skill/blob/main/CHANGELOG.md">Changelog</a><span><span class="en">Benchmark numbers: OGBench (Park et al., ICLR 2025)</span><span class="zh">基准数据：OGBench（Park 等，ICLR 2025）</span></span></div></footer>
+
+<script>
+(function () {
+  'use strict';
+  // language toggle
+  var root = document.documentElement;
+  document.getElementById('lang').addEventListener('click', function () {
+    var l = root.getAttribute('data-lang') === 'zh' ? 'en' : 'zh';
+    root.setAttribute('data-lang', l); root.lang = l === 'zh' ? 'zh-CN' : 'en';
+    try { localStorage.setItem('gw-lang', l); } catch (e) { /* private mode */ }
+  });
+  // copy buttons
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var pre = b.parentElement.cloneNode(true); pre.querySelector('.copy').remove();
+      var txt = pre.textContent.replace(/\s+#.*$/gm, '').trim();
+      var done = function () { b.textContent = '✓'; setTimeout(function () { b.textContent = 'Copy'; }, 1400); };
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, function () {}); else done();
+    });
+  });
+
+  // hero: trajectories woven from a start pose to goals, coloured by hop distance (an arm workspace dome)
+  var cv = document.getElementById('weave'); if (!cv || !cv.getContext) return;
+  var ctx = cv.getContext('2d');
+  var REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ISO = ['#8FA6FF', '#5FA8FF', '#3FD0E0', '#5BE0A0', '#B9E26A', '#F3D35E', '#FF9F5A'];
+  var seed = 7; function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+  var N = 170, P = [];
+  for (var i = 0; i < N; i++) { // reachable workspace of an arm: a dome shell, denser near the table
+    var th = (rnd() * 2 - 1) * 1.35, r = 0.45 + 0.55 * Math.sqrt(rnd()), h = Math.pow(rnd(), 1.6) * 0.95;
+    P.push([Math.sin(th) * r, h - 0.35, Math.cos(th) * r * 0.82]);
+  }
+  P[0] = [0, -0.35, 0.2];
+  var E = [], adj = P.map(function () { return []; });
+  for (i = 0; i < N; i++) {
+    var d = [];
+    for (var j = 0; j < N; j++) if (j !== i) { var dx = P[i][0] - P[j][0], dy = P[i][1] - P[j][1], dz = P[i][2] - P[j][2]; d.push([dx * dx + dy * dy + dz * dz, j]); }
+    d.sort(function (a, b) { return a[0] - b[0]; });
+    for (var k = 0; k < 3; k++) { var jj = d[k][1]; if (adj[i].indexOf(jj) < 0) { adj[i].push(jj); adj[jj].push(i); E.push([i, jj]); } }
+  }
+  var hop = P.map(function () { return -1; }); hop[0] = 0; var q = [0], mh = 1;
+  for (var qi = 0; qi < q.length; qi++) { var u = q[qi]; adj[u].forEach(function (v) { if (hop[v] < 0) { hop[v] = hop[u] + 1; mh = Math.max(mh, hop[v]); q.push(v); } }); }
+  function pathTo(g) { var prev = P.map(function () { return -1; }), seen = P.map(function () { return 0; }), qq = [0]; seen[0] = 1; for (var a = 0; a < qq.length; a++) { var x = qq[a]; if (x === g) break; adj[x].forEach(function (y) { if (!seen[y]) { seen[y] = 1; prev[y] = x; qq.push(y); } }); } var p = [g]; while (prev[p[0]] >= 0) p.unshift(prev[p[0]]); return p; }
+  var comets = []; for (i = 0; i < 9; i++) comets.push({ p: pathTo(1 + Math.floor(rnd() * (N - 1))), t: rnd(), s: 0.0016 + rnd() * 0.0016 });
+  var W = 0, H = 0, ang = 0.6, vis = true;
+  function size() { var dpr = Math.min(2, window.devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function proj(p) { var c = Math.cos(ang), s = Math.sin(ang); var x = p[0] * c - p[2] * s, z = p[0] * s + p[2] * c, y = p[1]; var tilt = 0.32; var y2 = y * Math.cos(tilt) - z * Math.sin(tilt), z2 = y * Math.sin(tilt) + z * Math.cos(tilt); var f = 2.6 / (2.6 + z2); var sc = Math.min(W, H * 1.25) * 0.46; return [W / 2 + x * sc * f, H * 0.56 - y2 * sc * f, f]; }
+  function col(h) { return h < 0 ? '#5A6690' : ISO[Math.min(6, Math.floor(h / mh * 6.999))]; }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    var S = P.map(proj);
+    ctx.lineWidth = 1; // floor ring
+    ctx.strokeStyle = 'rgba(140,160,255,0.16)'; ctx.beginPath();
+    for (var a = 0; a <= 64; a++) { var t = a / 64 * Math.PI * 2, pp = proj([Math.cos(t) * 1.05, -0.36, Math.sin(t) * 0.9]); if (a) ctx.lineTo(pp[0], pp[1]); else ctx.moveTo(pp[0], pp[1]); }
+    ctx.stroke();
+    E.forEach(function (e) { var A = S[e[0]], B = S[e[1]]; ctx.strokeStyle = 'rgba(140,170,255,' + (0.10 + 0.14 * (A[2] + B[2] - 1.4)).toFixed(3) + ')'; ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke(); });
+    var order = S.map(function (s, i) { return [s[2], i]; }).sort(function (a, b) { return a[0] - b[0]; });
+    order.forEach(function (o) { var i = o[1], s = S[i], r = 1.6 + 2.4 * s[2] * (i === 0 ? 2 : 1); var floor = proj([P[i][0], -0.36, P[i][2]]); ctx.strokeStyle = 'rgba(140,160,255,0.08)'; ctx.beginPath(); ctx.moveTo(s[0], s[1]); ctx.lineTo(floor[0], floor[1]); ctx.stroke(); ctx.fillStyle = col(hop[i]); ctx.globalAlpha = 0.55 + 0.45 * Math.min(1, s[2]); ctx.beginPath(); ctx.arc(s[0], s[1], r, 0, Math.PI * 2); ctx.fill(); });
+    ctx.globalAlpha = 1;
+    comets.forEach(function (c) {
+      var n = c.p.length - 1; if (n < 1) return;
+      for (var k = 0; k < 14; k++) { var tt = c.t - k * 0.006; if (tt < 0) break; var f = tt * n, a = Math.min(n - 1, Math.floor(f)), w = f - a, A = S[c.p[a]], B = S[c.p[a + 1]]; var x = A[0] + (B[0] - A[0]) * w, y = A[1] + (B[1] - A[1]) * w; ctx.fillStyle = k ? 'rgba(159,232,255,' + (0.5 - k * 0.034).toFixed(3) + ')' : '#FFFFFF'; ctx.beginPath(); ctx.arc(x, y, k ? 2.2 - k * 0.12 : 3, 0, Math.PI * 2); ctx.fill(); }
+    });
+    var s0 = S[0]; ctx.fillStyle = '#fff'; ctx.font = '600 12px ' + getComputedStyle(document.body).fontFamily; ctx.fillText(root.getAttribute('data-lang') === 'zh' ? '起点' : 'start', s0[0] + 10, s0[1] + 4);
+  }
+  function tick() { if (vis) { ang += 0.0022; comets.forEach(function (c) { c.t += c.s; if (c.t > 1.08) { c.t = 0; c.p = pathTo(1 + Math.floor(rnd() * (N - 1))); } }); draw(); } requestAnimationFrame(tick); }
+  size(); draw();
+  window.addEventListener('resize', function () { size(); draw(); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { vis = en[0].isIntersecting; }).observe(cv);
+  if (!REDUCED) requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+numpy>=1.22
+# optional, install as needed
+# torch>=2.1            # GPU deep check
+# h5py>=3.8             # D4RL / Minari HDF5
+# pandas>=2.0           # LeRobot
+# pyarrow>=14           # LeRobot parquet
+# huggingface_hub>=0.20 # hf:org/name sources

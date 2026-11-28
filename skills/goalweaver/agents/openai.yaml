@@ -1,0 +1,6 @@
+# Codex UI metadata (optional). The skill itself is SKILL.md.
+interface:
+  display_name: "GoalWeaver"
+  short_description: "Diagnose offline robot / embodied-AI datasets before training"
+  brand_color: "#5C74FF"
+  default_prompt: "Use $goalweaver to check my dataset before training and tell me what to fix and which algorithm to try."

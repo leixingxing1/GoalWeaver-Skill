@@ -1,0 +1,8 @@
+{
+  "skill_name": "goalweaver",
+  "evals": [
+    {"id": 1, "prompt": "I recorded 40 pick-and-place demos with an SO-100 leader-follower setup (files/arm.npz). Before I train ACT, is this data OK? What should I fix?", "expected_output": "Runs analyze with --domain manipulation; reports absolute joint targets, idle heads/tails, encoder freezes and the duplicate episode; recommends cleaning and action chunking; offers the clean command.", "files": ["files/arm.npz"]},
+    {"id": 2, "prompt": "用 goalweaver 体检一下 hf:lerobot/aloha_sim_insertion_human，告诉我该用哪种离线 GCRL 方法。", "expected_output": "Uses the hf: source, answers in Chinese with --lang zh, explains the verdict, the top findings and the OGBench-grounded ranking, and says the ranking is not a success-rate forecast.", "files": []},
+    {"id": 3, "prompt": "My HIQL policy does fine on near goals but fails on far ones in antmaze-large-stitch style data I collected. Why?", "expected_output": "Analyzes with --domain navigation --goal-dims 0,1; discusses reachability, stitching necessity and enter-only regions; proposes evaluation goals that include stitched pairs.", "files": []}
+  ]
+}

@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>织径 GoalWeaver｜类脑决策与具身智能实验室｜西安交通大学人工智能学院</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&amp;family=ZCOOL+QingKe+HuangYou&amp;display=swap">
+<meta name="description" content="织径 GoalWeaver：面向具身智能的离线轨迹数据体检、三维可视化、离线目标条件强化学习训练场与算法选型平台。">
+<style>/*STYLES*/</style>
+</head>
+<body>
+<header class="top">
+  <div class="org-bar"><div class="wrap"><span class="org-cn">西安交通大学 人工智能学院</span><span class="org-lab">类脑决策与具身智能实验室</span><span class="org-en">Brain-inspired Decision &amp; Embodied Intelligence Lab, Xi’an Jiaotong University</span><div class="mode" id="mode"><i></i><span>浏览器本地模式</span></div></div></div>
+  <div class="wrap navrow">
+    <a class="brand" href="#home" aria-label="织径 GoalWeaver 首页"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 24 C10 24 10 8 16 8 S22 24 28 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M4 16 C10 16 12 26 16 26 S22 6 28 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".55"/><circle cx="4" cy="24" r="2.6" fill="currentColor"/><circle cx="28" cy="6" r="2.6" fill="currentColor"/></svg><b>织径</b><span class="brand-en">GoalWeaver</span><span class="brand-tag">具身智能离线数据与目标学习平台</span></a>
+    <nav class="nav" aria-label="主导航">
+      <a href="#home">平台首页</a><a href="#check">数据体检</a><a href="#report">体检报告</a><a href="#space">三维空间</a><a href="#lab">离线训练场</a><a href="#bench">基准选型</a><a href="#deploy">部署</a>
+    </nav>
+    <div class="acct" id="acct"></div>
+  </div>
+</header>
+<main>
+  <section class="view" id="view-home">
+    <div class="stage hero2">
+      <canvas class="neural" id="neural" aria-hidden="true"></canvas>
+      <div class="wrap stage-grid">
+        <div class="stage-copy">
+          <p class="lab-badge"><i></i>类脑决策与具身智能实验室</p>
+          <h1 class="stage-title"><span class="cn">织径</span><span class="en">GoalWeaver</span></h1>
+          <p class="mission"><span class="nb">让机器人从不完美的离线数据中，</span><span class="nb">学会到达任何目标</span></p>
+          <p class="stage-lede">面向具身智能的离线数据诊断、目标条件学习与评测平台。我们把“先诊断、后训练”做成标准流程：几十秒看清一份数据能把智能体带到哪里、缺什么、该用什么算法，再到训练场里验证。</p>
+          <div class="cta"><a class="btn btn-glow" href="#check">免费体验</a><a class="btn-ghost on-dark" href="#space">三维演示</a><button class="btn-ghost on-dark" type="button" data-login>登录 / 注册</button></div>
+          <div class="creds"><span>研究成果发表于</span><b>AAAI</b><b>ICML</b><b>ICIP</b></div>
+        </div>
+        <figure class="stage-fig"><div id="hero3d" class="stage-3d"></div><figcaption id="hero-note">正在生成三维可达地形……</figcaption></figure>
+      </div>
+    </div>
+
+    <section class="band mission-band"><div class="wrap mission-grid">
+      <div><h2 data-en="Mission">我们的目标</h2><p class="statement">具身智能的瓶颈，正在从算法转向数据。真实机器人数据昂贵、零散、质量参差，而多数团队要等训练失败之后，才发现问题出在数据上。</p></div>
+      <ul class="goals">
+        <li><h3>数据可诊断</h3><p>每一份具身数据在训练之前，都有一份可复现、可比较的体检报告。</p></li>
+        <li><h3>学习可拼接</h3><p>让策略从短片段、次优、带噪声的离线轨迹中，学会完成长程目标。</p></li>
+        <li><h3>评测可比较</h3><p>统一的多目标评测协议，让结论不再取决于挑中的单一任务。</p></li>
+      </ul>
+    </div></section>
+
+    <section class="band dark pain-band"><div class="wrap">
+      <h2 data-en="Challenges">行业痛点与我们的解法</h2>
+      <div class="pains">
+        <div class="pain-h"><span>痛点</span><span>现状</span><span>织径的做法</span><span>对应功能</span></div>
+        <article><h3>数据采得多，能用的少</h3><p>真机遥操作成本高，采到的多是短片段和次优示范，还夹带丢帧、漏标边界、标签错位等记录故障。</p><p class="fix">训练前自动体检：逐条定位记录故障，一键清洗并复查，坏数据不进训练集。</p><p class="fn"><a href="#check">数据体检</a><a href="#check">清洗与复查</a></p></article>
+        <article><h3>训练失败，代价高、归因难</h3><p>一次策略训练动辄数十个 GPU 小时，失败之后很难分清是算法的问题还是数据的问题。</p><p class="fix">用可达性图谱与拼接深度，在训练前预判哪些目标在数据里根本无路可走。</p><p class="fn"><a href="#space">可达性图谱</a><a href="#lab">离线训练场</a></p></article>
+        <article><h3>算法选型靠经验</h3><p>同一份数据，不同离线 GCRL 方法的成功率可相差 40 个百分点以上：OGBench 的 antmaze-medium-stitch 上，HIQL 94%，CRL 53%。</p><p class="fix">按数据形态匹配 85 个基准数据集，给出有依据的算法排序与超参数起点。</p><p class="fn"><a href="#bench">基准选型</a><a href="#check">算法处方</a></p></article>
+        <article><h3>评测口径不统一</h3><p>只用单一目标评测，可能把方法排名整个颠倒过来（OGBench 表 4）。</p><p class="fix">自动生成由近到远、包含拼接需求的多目标评测任务，并在训练场中复现。</p><p class="fn"><a href="#check">评测目标</a><a href="#lab">离线训练场</a></p></article>
+      </div>
+    </div></section>
+
+    <section class="band tech-band"><div class="wrap">
+      <h2 data-en="Technology">核心技术</h2>
+      <p class="lead">每一项诊断都有明确的定义，并且能在答案已知的校准数据上复现。</p>
+      <div class="techs">
+        <article><h3>可达性图谱</h3><p class="eq">R = Σ<sub>i,j</sub> p<sub>i</sub> p<sub>j</sub> · 1[H<sub>ij</sub> ≥ 0]</p><p>把状态量化为区域，在转移图上做全对最短路，按数据占比衡量“随机抽一个起点和目标，数据里有没有路”。</p></article>
+        <article><h3>轨迹拼接深度</h3><p class="eq">d(i, j) = min{ k : i → j 由 k 段单条轨迹接成 }</p><p>区分“单条轨迹就能到”与“必须跨轨迹拼接”的目标，直接刻画离线 GCRL 的拼接难题。</p></article>
+        <article><h3>后见目标马尔可夫检验</h3><p class="eq">gain = 1 − e(s, g, a<sub>t−1</sub>) ⁄ e(s, g)</p><p>给定状态与后见目标后，上一步动作是否仍能预测当前动作：识别开环脚本、时间相关噪声与遥操作意图。</p></article>
+        <article><h3>动作效应滞后</h3><p class="eq">e* = argmax<sub>e</sub> ΔR²(a<sub>t</sub> → Δs<sub>t+e</sub>)</p><p>定位动作在第几步起作用，发现动作标签错位与执行延迟。</p></article>
+        <article><h3>对比式时间距离</h3><p class="eq">f(s, g) = φ(s)<sup>⊤</sup>ψ(g) ⁄ √d</p><p>在 GPU 上训练时间距离模型，逐条检查演示是否在朝终点前进，找出失败与徘徊的示范。</p></article>
+        <article><h3>多目标评测协议</h3><p class="eq">5 组起点—目标，覆盖 1 至 4+ 段拼接</p><p>参照 OGBench 的做法自动生成评测任务，避免单一目标带来的排名偏差。</p></article>
+      </div>
+    </div></section>
+
+    <div class="wrap">
+      <section class="pipeline" aria-labelledby="pl-h">
+        <h2 id="pl-h">从离线数据，到会到达目标的策略</h2>
+        <ol class="steps">
+          <li><h3>汇集数据</h3><p>OGBench、D4RL、Minari、LeRobot 等格式的离线轨迹直接上传，或填 Hugging Face 数据集 ID 拉取。</p></li>
+          <li><h3>体检诊断</h3><p>可达性、拼接深度、覆盖、动作马尔可夫性与记录故障，逐条定位，并给出清洗方案。</p></li>
+          <li><h3>学习选型</h3><p>按数据形态给出算法排序与超参数起点；在训练场里直接比较行为克隆与图规划。</p></li>
+          <li><h3>评测部署</h3><p>自动生成多目标评测任务；在多卡服务器上批量体检、并行做 GPU 深度分析。</p></li>
+        </ol>
+      </section>
+      <section id="console" class="console" aria-labelledby="cs-h">
+        <h2 id="cs-h">平台功能</h2>
+        <p class="lead">每个入口都能独立使用，也可以串起来：体检出的报告会自动出现在三维空间和算法处方里。</p>
+        <div class="mods">
+          <a class="mod" href="#check"><img class="shot" src="{{asset:mod-check}}" alt="{{alt:mod-check}}" loading="lazy" decoding="async"><h3>数据体检</h3><p>把一份离线数据当成状态可达图来体检：哪些目标到得了、要拼接几段轨迹、动作覆盖够不够、记录有没有坏。给出可训练度评分、逐条 episode 诊断、清洗与复查、OGBench 依据的算法处方，以及 5 组多目标评测任务。</p><span class="go">开始体检</span></a>
+          <a class="mod" href="#space"><img class="shot" src="{{asset:mod-space}}" alt="{{alt:mod-space}}" loading="lazy" decoding="async"><h3>三维状态空间</h3><p>可达地形、时空立方、主成分空间三种视角，拖动旋转，看清数据能把智能体带到哪里。</p><span class="go">打开三维视图</span></a>
+          <a class="mod" href="#lab"><img class="shot" src="{{asset:mod-lab}}" alt="{{alt:mod-lab}}" loading="lazy" decoding="async"><h3>离线训练场（教学示例）</h3><p>在迷宫教学示例里，用同一份离线数据训练 GCBC 与图规划策略，实跑回合，对比各距离目标的成功率。</p><span class="go">进入训练场</span></a>
+          <a class="mod" href="#bench"><img class="shot" src="{{asset:mod-bench}}" alt="{{alt:mod-bench}}" loading="lazy" decoding="async"><h3>基准与算法选型</h3><p>OGBench 85 个数据集、6 种方法的成功率热力图与能力雷达，按任务类型筛选。</p><span class="go">查看基准</span></a>
+          <a class="mod" href="#calibrate"><img class="shot" src="{{asset:mod-calibrate}}" alt="{{alt:mod-calibrate}}" loading="lazy" decoding="async"><h3>指标校准</h3><p>在 8 份答案已知的示例数据上复现每项指标，确认体检结论可信。</p><span class="go">运行校准</span></a>
+          <a class="mod" href="#deploy"><img class="shot" src="{{asset:mod-deploy}}" alt="{{alt:mod-deploy}}" loading="lazy" decoding="async"><h3>GPU 服务部署</h3><p>一条命令部署到多卡服务器：全量分析、HDF5 / LeRobot / Hugging Face 数据、HTTP API 与批量体检。</p><span class="go">部署说明</span></a>
+        </div>
+      </section>
+    </div>
+
+    <section class="band scenes-band"><div class="wrap">
+      <h2 data-en="Applications">适用场景</h2>
+      <div class="scenes">
+        <article><img src="{{asset:scene-arm}}" alt="{{alt:scene-arm}}" loading="lazy" decoding="async"><h3>机械臂操作</h3><p>LeRobot、ALOHA 风格的遥操作示范：检查成功率、动作标签对齐和示范质量。</p></article>
+        <article><img src="{{asset:scene-mobile}}" alt="{{alt:scene-mobile}}" loading="lazy" decoding="async"><h3>移动与导航</h3><p>移动底盘、四足与 AntMaze 类导航数据：可达范围、拼接需求与长视界目标。</p></article>
+        <article><img src="{{asset:scene-humanoid}}" alt="{{alt:scene-humanoid}}" loading="lazy" decoding="async"><h3>人形与全身控制</h3><p>动捕与遥操作得到的高维轨迹：主成分结构、覆盖增长和异常片段。</p></article>
+        <article><img src="{{asset:scene-sim}}" alt="{{alt:scene-sim}}" loading="lazy" decoding="async"><h3>仿真基准</h3><p>OGBench、D4RL、Minari 等基准数据：复现基准结论，作为算法研究的对照组。</p></article>
+      </div>
+    </div></section>
+
+    <section class="band dark about-band"><div class="wrap about-grid">
+      <div><h2 data-en="About">关于实验室</h2><p>类脑决策与具身智能实验室隶属西安交通大学人工智能学院，研究离线目标条件强化学习、类脑决策与具身智能，关注机器人如何从有限、不完美的经验中形成可泛化的目标导向行为。团队研究成果发表于 AAAI、ICML、ICIP 等国际会议。</p></div>
+      <div class="about-cta"><a class="btn btn-glow" href="#check">开始体检</a><a class="btn-ghost on-dark" href="#deploy">部署到你的服务器</a></div>
+    </div></section>
+  </section>
+
+  <section class="view" id="view-check" hidden><div class="wrap">
+    <div class="banner sev-info" id="login-banner" hidden>这台服务器需要登录后才能上传和分析数据。浏览器内的示例与训练场无需登录。<button class="btn-quiet btn-sm" type="button" data-login>登录 / 注册</button></div>
+    <div class="page-head"><h1>新建体检</h1><p>上传离线数据集，或者先用一份示例数据看看报告长什么样。OGBench 的数据文件（如 antmaze-large-navigate-v0.npz）可以直接拖进来。</p></div>
+    <div class="check-grid">
+      <div>
+        <label class="drop" id="drop">
+          <h2>拖入数据文件</h2>
+          <p id="drop-formats">支持 .npz、numpy 数组打包的 .zip、.csv、.json；也可以拖入命令行生成的报告 JSON</p>
+          <span class="btn-ghost" style="margin-top:10px">选择文件</span>
+          <input type="file" id="file" accept=".npz,.zip,.csv,.tsv,.txt,.json,.hdf5,.h5,.parquet">
+        </label>
+        <div class="alt-sources" id="server-sources" hidden>
+          <label class="row small"><input type="checkbox" id="use-server" checked> 上传文件交给服务器分析（不受浏览器内存限制，可用 GPU）</label>
+          <div class="row"><input class="inline-input grow" id="hf-repo" type="text" placeholder="Hugging Face 数据集，如 lerobot/svla_so100_stacking"><button class="btn-ghost" id="hf-go" type="button">从 Hugging Face 拉取</button></div>
+          <div class="row" id="path-row" hidden><input class="inline-input grow" id="srv-path" type="text" placeholder="服务器上的路径，如 /data/ogbench/antmaze-large-navigate-v0.npz"><button class="btn-ghost" id="path-go" type="button">分析服务器文件</button></div>
+        </div>
+        <div id="inspector"></div>
+      </div>
+      <div>
+        <h2 style="font-size:18px;margin-bottom:4px">示例数据</h2>
+        <p class="muted small">模仿 LeRobot 主从臂遥操作与 OGBench 的几种数据风格生成，用来看清每项指标在说什么。迷宫只是最小的教学示例。</p>
+        <div class="demo-list" id="demo-list"></div>
+      </div>
+    </div>
+    <section class="my-jobs" id="my-jobs" hidden></section>
+    <div class="recent" id="recent" hidden style="margin-top:36px"><h2>最近的体检</h2><div class="recent-list" id="recent-list"></div></div>
+  </div></section>
+
+  <section class="view" id="view-report" hidden><div class="wrap" id="report-root"></div></section>
+
+  <section class="view" id="view-calibrate" hidden><div class="wrap">
+    <div class="page-head"><h1>校准：这些指标靠得住吗？</h1><p>8 份示例数据的“答案”事先已知：哪份需要拼接、哪份是随机探索、哪份被注入了故障。跑一遍，看每项指标是否把它们区分开。全部在你的浏览器里计算，约需半分钟。</p></div>
+    <div class="row" style="margin-bottom:18px"><button class="btn" id="calib-run" type="button">开始校准</button><span class="muted small" id="calib-note"></span></div>
+    <div id="calib-out"></div>
+  </div></section>
+
+  <section class="view" id="view-space" hidden>
+    <div class="stage stage-tight"><div class="wrap">
+      <div class="page-head on-dark"><h1>三维状态空间</h1><p>把离线数据放进三维里看：可达地形显示从一个起点出发能到哪里、要走多远；时空立方把时间竖起来，一眼看出轨迹是长是短；主成分空间显示原始状态的结构。</p></div>
+      <div class="sp3-bar">
+        <label class="field-inline">数据<select id="sp3-src" class="inline-input"></select></label>
+        <span class="seg dark" id="sp3-mode"><label><input type="radio" name="sp3m" value="terrain" checked><span>可达地形</span></label><label><input type="radio" name="sp3m" value="spacetime"><span>时空立方</span></label><label><input type="radio" name="sp3m" value="pca"><span>主成分空间</span></label></span>
+        <label class="tog"><input type="checkbox" id="sp3-walls" checked> 墙体</label><label class="tog"><input type="checkbox" id="sp3-edges" checked> 转移边</label><label class="tog"><input type="checkbox" id="sp3-rot" checked> 自动旋转</label>
+        <button class="btn-ghost on-dark btn-sm" id="sp3-reset" type="button">复位视角</button>
+      </div>
+      <div class="sp3-grid"><div class="stage-panel"><div id="sp3-canvas"></div></div><aside class="sp3-info" id="sp3-info"><p class="muted">正在准备数据……</p></aside></div>
+    </div></div>
+  </section>
+
+  <section class="view" id="view-lab" hidden><div class="wrap">
+    <div class="page-head"><h1>离线训练场<small class="h-note">迷宫教学示例</small></h1><p>迷宫是一个几秒就能在浏览器里跑完的教学示例，不是具身智能的主要数据。它让你直观看到“数据形态决定算法成败”：只用一份固定的离线数据训练目标条件策略，再到迷宫模拟器里实跑回合、统计成功率。真实的机械臂、移动底盘和人形数据，请到“数据体检”上传，或在服务器模式下直接填 Hugging Face 数据集 ID。同一个算法换一份数据，结果可能天差地别：这正是先体检、再选算法的理由。</p></div>
+    <div class="lab-grid">
+      <form class="lab-form" id="lab-form" onsubmit="return false">
+        <fieldset><legend>离线数据</legend>
+          <label><input type="radio" name="labds" value="navigate"> 迷宫导航<small>带噪声的专家，长轨迹</small></label>
+          <label><input type="radio" name="labds" value="stitch" checked> 迷宫短轨迹<small>每条只走 1–3 格，远处目标要拼接</small></label>
+          <label><input type="radio" name="labds" value="explore"> 随机探索<small>高覆盖、低目的性</small></label>
+          <label><input type="radio" name="labds" value="narrow"> 无噪声专家<small>只有一条固定路线</small></label>
+        </fieldset>
+        <fieldset><legend>方法</legend>
+          <label><input type="checkbox" name="labm" value="gcbc" checked> GCBC<small>后见目标重标注 + 行为克隆</small></label>
+          <label><input type="checkbox" name="labm" value="plan" checked> 图规划 + 子目标策略<small>从数据建可达图，局部策略只走到近处子目标（SoRB / HIQL 思路）</small></label>
+          <label><input type="checkbox" name="labm" value="random" checked> 随机策略<small>下限参考</small></label>
+        </fieldset>
+        <label class="field"><span>每个任务的回合数</span><select id="lab-r" class="inline-input"><option value="8">8</option><option value="12" selected>12</option><option value="20">20</option></select></label>
+        <button class="btn" id="lab-run" type="button">训练并评测</button>
+        <p class="small muted">全部在浏览器里计算，约 5–15 秒。评测任务按 OGBench 的做法取 5 组由近到远的起点—目标对。</p>
+      </form>
+      <div class="lab-out" id="lab-out"><div class="empty-lab"><h3>选好数据和方法，点“训练并评测”</h3><p>建议先跑“迷宫短轨迹”：GCBC 在最远的目标上会失败，图规划能把短轨迹拼起来。再换成“随机探索”和“无噪声专家”，看数据形态如何决定结果。</p></div></div>
+    </div>
+  </div></section>
+
+  <section class="view" id="view-bench" hidden><div class="wrap">
+    <div class="page-head"><h1>基准与算法选型</h1><p>OGBench（Park 等，ICLR 2025）表 2 与表 5：6 种离线 GCRL 方法在 85 个数据集上的成功率（%）。先看各类任务的全局格局，再到“数据体检”拿到针对你数据的处方。</p></div>
+    <div class="bench-grid">
+      <div><div class="filters" id="bench-chips"></div><p class="small muted" id="bench-count"></p><div class="tbl-wrap bench-tbl"><table class="tbl" id="bench-table"></table></div></div>
+      <div class="bench-radar" id="bench-radar"></div>
+    </div>
+  </div></section>
+
+  <section class="view" id="view-method" hidden><div class="wrap prose">
+    <div class="page-head"><h1>方法说明</h1><p>每个指标怎么算、为什么和离线 GCRL 有关。数值阈值都在示例数据上校准过，可在“校准”页复现。</p></div>
+    <h2>预处理</h2>
+    <p>非有限值（NaN/Inf）先标记再用列均值占位，不参与建图。常数维度剔除。其余维度逐维标准化后做 PCA，保留 95% 方差，最多 16 维。</p>
+    <p><b>目标空间</b>默认取 PCA 前 10 维，也可以指定维度。比如迷宫里只看 x、y，对应 OGBench 的 oraclerep 变体：目标只包含判定成功所需的信息。</p>
+    <h2>状态量化与转移图</h2>
+    <p>用 k-means 把目标空间量化成 K 个区域，K ≈ √N / 1.5，限定在 32 到 400 之间。只要数据里出现过从区域 i 一步走进区域 j，就连一条有向边 i→j。尖刺和可疑跳变不连边。τ 是每跨一次区域平均经过的步数，用来把“跳数”换算成“步数”。</p>
+    <h2>可达性与陷阱区</h2>
+    <p>在转移图上做全对 BFS 得到跳数矩阵 H。可达率按数据占比加权：Σ p<sub>i</sub>p<sub>j</sub>·[H<sub>ij</sub> ≥ 0]，衡量“随便抽一个状态和一个目标，数据里有没有路”。</p>
+    <p>强连通分量中，有入边、没有出边的分量记为<b>陷阱区</b>：进得去，数据里却从来没出来过。OGBench teleport 迷宫里通向死角的白洞就是这种结构。</p>
+    <h2>拼接深度</h2>
+    <p>单轨可达 S(i, j) 的意思是：存在某一条轨迹先经过 i、后经过 j。在 S 上做 BFS，得到从 i 到 j 最少需要几段轨迹。<b>拼接必要度</b> = 可达目标中需要 2 段及以上的加权比例。</p>
+    <p class="muted">这对应 OGBench 提出的 goal stitching：即使数据全是专家轨迹，只要单条轨迹覆盖不了起点到目标，策略就必须把多段轨迹拼起来。论文中 HIQL 这类拟合最优价值 Q* 的方法在 stitch 数据上明显优于只拟合行为价值的 CRL。</p>
+    <h2>运动目的性</h2>
+    <p>取长度 W ≈ 8τ 的窗口，比较窗口首尾在图上的最短距离和窗口内应有的跨区次数。有目的的运动接近 1，随机游走只有 0.25 左右。示例中带噪声的导航专家约 0.86，随机探索约 0.25。</p>
+    <h2>覆盖与行为多样性</h2>
+    <ul>
+      <li><b>分支度</b>：每个区域在数据中有几个不同的去向，按占比加权。单一路径的数据接近 1。</li>
+      <li><b>终点 / 起点多样性</b>：episode 终点（起点）在区域上的分布熵，归一化到 0–1。</li>
+      <li><b>同状态动作多样性</b>：在其他 episode 里找最近的状态，比较两者动作的差异，再除以随机配对的差异。0 表示同一状态下动作唯一，接近 1 表示动作几乎与状态无关。</li>
+      <li><b>覆盖增长</b>：随机打乱 episode 顺序，看最后 10% 的 episode 还带来多少新的转移边。很少意味着再采同类数据收益递减，应该换起点、换目标或加噪声。</li>
+    </ul>
+    <p class="muted">依据：OGBench 图 3 中，cube-single 的专家动作噪声从 0 增加到合适水平，GCIQL 成功率从 6% 升到 99%；论文结论是采集离线 GCRL 数据时，覆盖比最优性更重要。</p>
+    <h2>动作与动力学</h2>
+    <p><b>后见目标条件下的马尔可夫性检验。</b>用 (s<sub>t</sub>, s<sub>t+h</sub>) 的最近邻预测 a<sub>t</sub>，得到误差 e<sub>1</sub>；再加入 a<sub>t−1</sub> 得到 e<sub>2</sub>；增益 = 1 − e<sub>2</sub>/e<sub>1</sub>。h 取 τ 附近（3–10 步），近邻只在其他 episode 里找。</p>
+    <p>开环脚本、时间相关噪声和遥操作意图都会让增益明显为正。示例 play 数据约 0.53，闭环白噪声的 noisy 数据约 0.25–0.33，导航专家接近 0。OGBench 附录 B 报告，GCIQL 在 cube-single 的 noisy 数据上 99%，在 play 数据上只有 68%。</p>
+    <p><b>动作效果滞后。</b>在控制前一刻状态之后，计算 a<sub>t</sub> 对第 e 步状态变化的增量解释力 ΔR²（e = 0…4）。正常情况在 e = 1 达到最大。e = 0 最大，说明 a<sub>t</sub> 描述的是已经发生的变化，即动作标签晚记录了一步。e ≥ 2 是执行延迟，真实机械臂常见。</p>
+    <p><b>跳变分类</b>使用逐维阈值：max(5 × 该维 99 分位步长, 25 × 中位非零步长)。分三种情况处理：</p>
+    <ul>
+      <li>跳一步就回来：尖刺。</li>
+      <li>同一来源区域反复跳变：环境动力学。去向分散到 2 处以上的，判为随机跳转。</li>
+      <li>跳到“起点密集”区域、不再回来：漏标的 episode 边界。其余为孤立跳变。</li>
+    </ul>
+    <h2>评分</h2>
+    <p>可训练度 = 0.25 完整性 + 0.30 覆盖 + 0.30 可达 + 0.15 行为，再按硬伤封顶：</p>
+    <ul>
+      <li>完整性低于 80 / 70 / 60，总分分别封顶 79 / 65 / 55。</li>
+      <li>行为单一，封顶 50。</li>
+      <li>可达率低于 30%，封顶 60。</li>
+      <li>导航数据目的性低于 0.35，封顶 78。</li>
+    </ul>
+    <p>评分是诊断工具，用来比较数据、定位问题，不是对某个算法成功率的预测。</p>
+    <h2>算法处方的依据</h2>
+    <p>先按任务类型和数据形态，选出 OGBench（Park, Frans, Eysenbach, Levine，ICLR 2025）表 2 和表 5 中最相近的一组数据集，以六种方法在这组上的平均成功率为基线。</p>
+    <p>再按数据特征加减分：</p>
+    <ul>
+      <li>随机跳转：只拟合 V 的方法有乐观偏差，减分；CRL 加分。</li>
+      <li>需要拼接：拟合 Q* 的方法加分，CRL 和 GCBC 减分。</li>
+      <li>长视界：分层的 HIQL 加分。</li>
+      <li>非马尔可夫：GCIQL 减分。</li>
+    </ul>
+    <p>超参数起点取自 OGBench 表 10 和表 11。命令行参数按 OGBench 官方 impls 的写法给出，使用前请对照仓库 README 核对参数名。</p>
+    <h2>参考</h2>
+    <ul class="muted small">
+      <li>S. Park, K. Frans, B. Eysenbach, S. Levine. OGBench: Benchmarking Offline Goal-Conditioned RL. ICLR 2025.</li>
+      <li>B. Eysenbach, R. Salakhutdinov, S. Levine. Search on the Replay Buffer. NeurIPS 2019.</li>
+      <li>S. Park, D. Ghosh, B. Eysenbach, S. Levine. HIQL: Offline Goal-Conditioned RL with Latent States as Actions. NeurIPS 2023.</li>
+      <li>T. Wang, A. Torralba, P. Isola, A. Zhang. Optimal Goal-Reaching RL via Quasimetric Learning. ICML 2023.</li>
+    </ul>
+  </div></section>
+
+  <section class="view" id="view-deploy" hidden><div class="wrap prose">
+    <div class="page-head"><h1>部署到你的服务器</h1><p>同一个页面有两种运行方式。打开时会自动检测：如果同源有 ReachScope 服务，就切到服务器模式。</p></div>
+    <div id="deploy-status" class="banner sev-info" hidden></div>
+    <div class="tbl-wrap" style="margin:8px 0 18px"><table class="tbl"><thead><tr><th></th><th>浏览器本地模式</th><th>服务器模式</th></tr></thead><tbody>
+      <tr><td>数据去向</td><td>只在本机内存</td><td>上传到你的服务器</td></tr>
+      <tr><td>格式</td><td>.npz / .zip(npy) / .csv / .json</td><td>另支持 HDF5（D4RL、Minari）、LeRobot（Parquet）、Hugging Face 数据集 ID</td></tr>
+      <tr><td>规模</td><td>默认抽样到 40 万行</td><td>千万行级别全量分析</td></tr>
+      <tr><td>GPU 深度体检</td><td>无</td><td>多卡并行训练时间距离模型：逐 episode 进度一致性、异常结局、模型与转移图的一致性</td></tr>
+      <tr><td>批量与自动化</td><td>无</td><td>命令行批量体检、HTTP API</td></tr>
+    </tbody></table></div>
+    <h2>三步启动</h2>
+    <pre class="code">unzip reachscope-server.zip &amp;&amp; cd reachscope
+pip install numpy                     # 必需；其余依赖按需安装（见下）
+python3 -m reachscope serve --host 0.0.0.0 --port 8765 --gpus 0,1,2,3,4,5,6,7 --token 换成你的口令</pre>
+    <p>浏览器打开 http://服务器IP:8765，输入口令即可。不加 --gpus 时只做 CPU 体检。</p>
+    <h2>可选依赖</h2>
+    <ul>
+      <li><b>torch</b>：GPU 深度体检（RTX 8000 上单个数据集约 1–3 分钟，8 张卡可同时跑 8 个任务）。</li>
+      <li><b>h5py</b>：D4RL 和 Minari 的 HDF5。</li>
+      <li><b>pyarrow</b>：LeRobot 的 Parquet。</li>
+      <li><b>huggingface_hub</b>：直接用数据集 ID 拉取。</li>
+    </ul>
+    <pre class="code">python3 -m reachscope selftest --gpu      # 验证 CUDA 与深度体检
+python3 -m reachscope analyze antmaze-large-navigate-v0.npz --goal-dims 0,1 --domain navigation -o report.json --deep</pre>
+    <h2>HTTP API</h2>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>方法</th><th>路径</th><th>用途</th></tr></thead><tbody>
+      <tr><td>GET</td><td>/api/health</td><td>服务状态、GPU 列表、可用格式</td></tr>
+      <tr><td>PUT</td><td>/api/upload?name=文件名</td><td>上传原始文件（请求体即文件内容）</td></tr>
+      <tr><td>POST</td><td>/api/inspect</td><td>识别数组 / 列及其用途</td></tr>
+      <tr><td>POST</td><td>/api/jobs</td><td>创建体检任务（上传文件、服务器路径、Hugging Face 数据集）</td></tr>
+      <tr><td>GET</td><td>/api/jobs/&lt;id&gt;</td><td>任务进度</td></tr>
+      <tr><td>GET</td><td>/api/jobs/&lt;id&gt;/report</td><td>报告 JSON</td></tr>
+      <tr><td>GET</td><td>/api/jobs/&lt;id&gt;/episode/&lt;e&gt;</td><td>单条 episode 详情</td></tr>
+      <tr><td>POST</td><td>/api/jobs/&lt;id&gt;/clean</td><td>按清洗方案生成 .npz</td></tr>
+    </tbody></table></div>
+    <h2>放在 Nginx 后面</h2>
+    <pre class="code">location /reachscope/ {
+    proxy_pass http://127.0.0.1:8765/;
+    client_max_body_size 20g;      # 允许上传大数据集
+    proxy_read_timeout 600s;
+}</pre>
+    <p class="muted">页面使用相对路径调用 API，可以挂在任意子路径下。服务只监听你指定的地址；对公网开放时务必设置 --token 并配置 HTTPS。</p>
+  </div></section>
+</main>
+<footer class="site-foot" aria-labelledby="contact-h">
+  <div class="wrap sf-grid">
+    <div class="sf-brand"><b>织径 GoalWeaver</b><span>类脑决策与具身智能实验室</span><span>西安交通大学 人工智能学院</span></div>
+    <div class="sf-contact"><h2 id="contact-h">联系我们</h2><p class="sf-lede">数据合作、平台试用、学术交流，欢迎来电或来信。</p>
+      <ul><li><span class="sf-k"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>电话</span><a href="tel:+8618710758750">18710758750</a><button class="sf-copy" type="button" data-copy="18710758750">复制</button></li>
+      <li><span class="sf-k"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4.2-8 5-8-5V6l8 5 8-5z"/></svg>邮箱</span><a href="mailto:leixing@stu.xjtu.edu.cn">leixing@stu.xjtu.edu.cn</a><button class="sf-copy" type="button" data-copy="leixing@stu.xjtu.edu.cn">复制</button></li></ul></div>
+    <nav class="sf-links" aria-label="页脚导航"><a href="#check">数据体检</a><a href="#space">三维空间</a><a href="#lab">离线训练场</a><a href="#bench">基准选型</a><a href="#method">方法说明</a><a href="#calibrate">指标校准</a><a href="#deploy">部署</a><a href="https://github.com/leixingxing1/GoalWeaver-Skill">GitHub</a></nav>
+  </div>
+  <div class="wrap sf-bottom"><span>© 2026 类脑决策与具身智能实验室</span><span>织径 GoalWeaver 2.2，数据体检引擎 ReachScope</span></div>
+</footer>
+
+<div class="progress" id="progress" hidden><div class="box" role="status" aria-live="polite">
+  <h3 id="prog-title">正在体检</h3>
+  <ol id="prog-steps"></ol>
+  <div class="track"><b id="prog-bar"></b></div>
+  <div class="msg" id="prog-msg"></div>
+</div></div>
+<dialog id="ep-dialog"><div class="dlg-head"><h3 id="ep-title">Episode</h3><button class="btn-ghost btn-sm" id="ep-close" type="button">关闭</button></div><div class="dlg-body" id="ep-body"></div></dialog>
+<dialog id="login-dialog" class="login-dlg" aria-labelledby="login-title"><div class="dlg-head"><h3 id="login-title">登录织径 GoalWeaver</h3><button class="btn-ghost btn-sm" id="login-close" type="button">关闭</button></div><div class="dlg-body" id="login-body"></div></dialog>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+<script id="rs-core">/*CORE*/</script>
+<script>/*UI*/</script>
+</body>
+</html>

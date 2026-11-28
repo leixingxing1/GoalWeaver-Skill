@@ -1,0 +1,16 @@
+# systemd unit (needs sudo). Install with:
+#   sed "s#__USER__#$USER#g; s#__HOME__#$HOME#g" deploy/goalweaver.service | sudo tee /etc/systemd/system/goalweaver.service
+#   sudo systemctl daemon-reload && sudo systemctl enable --now goalweaver
+[Unit]
+Description=GoalWeaver offline embodied-data health check (web + API + GPU)
+After=network-online.target
+
+[Service]
+Type=simple
+User=__USER__
+ExecStart=/bin/bash __HOME__/goalweaver-server/deploy/goalweaver.sh run
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
