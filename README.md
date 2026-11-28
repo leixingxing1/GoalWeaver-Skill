@@ -5,14 +5,14 @@
 <h1 align="center">GoalWeaver</h1>
 
 <p align="center"><b>Diagnose robot data before you train.</b><br>
-An agent skill for Claude and Codex, built on research in offline goal-conditioned RL and brain-inspired decision making.</p>
+An agent skill for Claude and Codex,<br>
+built on research in offline goal-conditioned RL and brain-inspired decision making.</p>
 
 <p align="center">
 <a href="https://leixingxing1.github.io/GoalWeaver-Skill/"><img src="https://img.shields.io/badge/Project%20Page-online-5C74FF?logo=googlechrome&logoColor=white" alt="project page"></a>
 <img src="https://img.shields.io/badge/version-v2.2-blue" alt="version">
 <img src="https://img.shields.io/badge/Claude-Skill-8A63D2" alt="Claude skill">
 <img src="https://img.shields.io/badge/Codex-Skill-10A37F" alt="Codex skill">
-<a href="https://github.com/leixingxing1/GoalWeaver-Skill/actions/workflows/ci.yml"><img src="https://github.com/leixingxing1/GoalWeaver-Skill/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
 <img src="https://img.shields.io/badge/python-3.9%2B-3776AB" alt="python">
 <img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="license">
 </p>

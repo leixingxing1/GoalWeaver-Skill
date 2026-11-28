@@ -12,7 +12,6 @@
 <img src="https://img.shields.io/badge/version-v2.2-blue" alt="version">
 <img src="https://img.shields.io/badge/Claude-Skill-8A63D2" alt="Claude">
 <img src="https://img.shields.io/badge/Codex-Skill-10A37F" alt="Codex">
-<a href="https://github.com/leixingxing1/GoalWeaver-Skill/actions/workflows/ci.yml"><img src="https://github.com/leixingxing1/GoalWeaver-Skill/actions/workflows/ci.yml/badge.svg" alt="tests"></a>
 <img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="license">
 </p>
 
