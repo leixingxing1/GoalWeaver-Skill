@@ -15,7 +15,12 @@ ui = "\n".join((src / f).read_text(encoding="utf-8") for f in ("ui.js", "scene3d
 for name, text in (("core", core), ("ui", ui), ("css", css)):
     if re.search(r"</(script|style)", text, re.I):
         sys.exit(f"refusing to inline {name}: contains a closing tag")
-html = tpl.replace("/*STYLES*/", css).replace("/*CORE*/", core).replace("/*UI*/", ui)
+import json, os
+cfg_path = pathlib.Path(os.environ.get("GW_CONFIG_FILE") or here / "config.json")
+cfg = json.loads(cfg_path.read_text(encoding="utf-8")) if cfg_path.exists() else {}
+cfg = {"servers": cfg.get("servers", [])}
+cfg_js = json.dumps(cfg, ensure_ascii=False).replace("</", "<\\/")
+html = tpl.replace("/*STYLES*/", css).replace("/*CORE*/", core).replace("/*UI*/", ui).replace("/*CONFIG*/{}", cfg_js)
 
 # Images: {{asset:NAME}} -> data URI. An animation in assets/anim/NAME.(webp|gif) wins over assets/static/NAME.(jpg|png).
 ALT = {
@@ -50,6 +55,7 @@ html = re.sub(r"\{\{asset:([\w-]+)\}\}", _src, html)
 html = re.sub(r"\{\{alt:([\w-]+)\}\}", lambda m: ALT[m.group(1)][1 if used.get(m.group(1)) else 0], html)
 anim = sorted(k for k, v in used.items() if v)
 print("animated images:", ", ".join(anim) if anim else "none (static images only)")
+print("servers:", ", ".join((s["url"] if isinstance(s, dict) else s) for s in cfg["servers"]) or "none")
 for out in (root / "skills/goalweaver/scripts/reachscope/web/index.html", root / "docs/app/index.html"):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html, encoding="utf-8")

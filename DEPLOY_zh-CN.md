@@ -226,3 +226,53 @@ cd goalweaver-server && bash deploy/goalweaver.sh start
 | 清理旧任务 | 在网页“我的任务”里删除，或删除 `~/goalweaver-data/jobs/` 下对应目录 |
 | 备份账号与报告 | `tar czf goalweaver-backup.tgz ~/goalweaver-data` |
 | 用 Docker 部署（已装 nvidia-container-toolkit 时） | `cd ~/goalweaver-server && docker compose up -d --build` |
+
+## 11. 让 GitHub 网址进入服务器模式
+
+GitHub Pages 只能放静态网页，GPU 服务器的程序只能跑在 <主服务器IP> 上。“合并”的做法是：GitHub 上的网页发现服务器后，把访问者交给服务器。网页里要交给哪台服务器，写在仓库的 `web_src/config.json`，当前已填好 `http://<主服务器IP>:8765/`。
+
+**现在的效果（服务器是内网 http 地址）**
+
+- 打开 https://leixingxing1.github.io/goalweaver/ ，右上角“浏览器本地模式”旁会出现“切换到服务器模式 →”；“新建体检”页也有同样的入口。
+- 在实验室网络里点击它，就进入 <主服务器IP> 的服务器模式（GPU、HDF5 / LeRobot / Hugging Face、大文件上传、账号）。
+- 不能自动切换：浏览器禁止 https 网页（GitHub Pages）访问 http 服务器，也就探测不到内网服务器在不在；实验室外的人也访问不到 <主服务器IP>。
+
+**真正合并：在任何地方打开 GitHub 网址都自动进入服务器模式**
+
+需要给服务器一个公网 HTTPS 地址，然后把它写进 `web_src/config.json`。网页会先探测这个地址，能连上就自动打开服务器模式，连不上就留在浏览器模式。拿到 HTTPS 地址有两种办法：
+
+1. **找学校网络中心（推荐）。** 申请一个域名（如 `goalweaver.xjtu.edu.cn`），由他们把 HTTPS 反向代理到 `<主服务器IP>:8765`。速度快、上传大小不受限，对外开放也合规。
+2. **Cloudflare Tunnel。** 需要一个托管在 Cloudflare 的域名，不需要公网 IP 和 sudo。注意：免费版单次上传上限 100 MB（大数据请用 Hugging Face ID 或服务器目录），国内访问速度视网络而定。
+
+```bash
+# 在 <主服务器IP> 上执行，gw.你的域名 换成实际子域名
+wget https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -O ~/cloudflared && chmod +x ~/cloudflared
+~/cloudflared tunnel login                     # 按提示在浏览器里授权你的域名
+~/cloudflared tunnel create goalweaver         # 记下输出里的隧道 ID
+~/cloudflared tunnel route dns goalweaver gw.你的域名
+cat > ~/.cloudflared/config.yml << 'YML'
+tunnel: goalweaver
+credentials-file: /home/<用户名>/.cloudflared/<隧道 ID>.json
+ingress:
+  - hostname: gw.你的域名
+    service: http://localhost:8765
+  - service: http_status:404
+YML
+nohup ~/cloudflared tunnel run goalweaver > ~/cloudflared.log 2>&1 &
+```
+
+拿到 HTTPS 地址后：
+
+1. 在 `deploy/goalweaver.env` 里加 `GOALWEAVER_PUBLIC_URL=https://gw.你的域名`，执行 `bash deploy/goalweaver.sh restart`。对公网开放后，建议把 `SIGNUP` 改为 `closed`（只允许已注册账号）或 `code`（邮箱验证码）。
+2. 在仓库里编辑 `web_src/config.json`，把 HTTPS 地址加在最前面：
+
+```json
+"servers": [
+  {"url": "https://gw.你的域名/", "label": "织径 GPU 服务器"},
+  {"url": "http://<主服务器IP>:8765/", "label": "实验室内网 GPU 服务器（8 × RTX A6000）"}
+]
+```
+
+3. 执行 `python web_src/build.py`，把新生成的 `docs/app/index.html` 按第 8 节上传为 `goalweaver/index.html`。
+
+之后任何人打开 https://leixingxing1.github.io/goalweaver/ ，都会自动进入服务器模式，地址栏变成服务器的域名。想留在浏览器模式时，在网址后加 `?local`，如 `https://leixingxing1.github.io/goalweaver/?local`。

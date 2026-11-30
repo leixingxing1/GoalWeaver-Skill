@@ -1,6 +1,7 @@
 # Changelog
 
 ## v2.2.1 (2026-11-28)
+- Static copies (GitHub Pages) hand visitors over to the lab server listed in `web_src/config.json`: reachable https servers open automatically; an http lab server gets a "switch to server mode" link. `?local` stays in browser mode.
 - README rewritten: English README is English only, Simplified Chinese is the other version; website screenshots replaced by animations rendered from data.
 - `tools/make_demo_gifs.py`: example animations from the calibration data, and real-scene animations that replay a real LeRobot recording's camera stream next to GoalWeaver's findings. Optional GitHub Action to build them.
 - Platform: merged the site edits (module and scene imagery, contact footer); module cards for data check, 3-D space and the training ground are now animated; a real-scene animation replaces the arm scene card once generated.

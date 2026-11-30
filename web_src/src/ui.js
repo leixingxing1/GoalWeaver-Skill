@@ -890,7 +890,33 @@
       $('#hf-go').onclick = () => { const v = $('#hf-repo').value.trim(); if (v) serverSource({ type: 'hf', repo_id: v }); };
       $('#path-go').onclick = () => { const v = $('#srv-path').value.trim(); if (v) serverSource({ type: 'path', path: v }); };
       renderDeployStatus();
+    } else linkServers();
+  }
+  // A static copy (GitHub Pages) hands visitors over to the lab's GoalWeaver server (web_src/config.json):
+  // a reachable server is opened automatically; an http server seen from an https page gets a switch link,
+  // because the browser will not let an https page talk to an http server. Add ?local to stay in browser mode.
+  async function linkServers() {
+    if (CAP.inClaude || new URLSearchParams(location.search).has('local')) return;
+    const list = ((window.GW_CONFIG || {}).servers || []).map((s) => (typeof s === 'string' ? { url: s } : s)).filter((s) => s && /^https?:\/\//.test(s.url || ''));
+    const base = (u) => u.replace(/\/?$/, '/');
+    let manual = null;
+    for (const s of list) {
+      const u = base(s.url);
+      if (u.indexOf(location.origin + '/') === 0) continue;
+      if (location.protocol === 'https:' && u.indexOf('http:') === 0) { manual = manual || s; continue; }
+      try {
+        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 2500);
+        await fetch(u + 'api/health', { mode: 'no-cors', cache: 'no-store', signal: ctl.signal }); clearTimeout(t);
+        location.replace(u + location.hash); return;
+      } catch (_) { manual = manual || s; }
     }
+    if (!manual) return;
+    const a = $('#mode-switch'); a.href = base(manual.url) + location.hash; a.textContent = '切换到服务器模式 →';
+    a.title = (manual.label || '织径服务器') + '：' + manual.url + (location.protocol === 'https:' && manual.url.indexOf('http:') === 0 ? '（在能访问这台服务器的网络里点击）' : '');
+    a.hidden = false;
+    a.addEventListener('click', () => { a.href = base(manual.url) + location.hash; });
+    const hint = $('#server-hint');
+    if (hint) { hint.innerHTML = '需要 GPU 深度体检、HDF5 / LeRobot / Hugging Face 数据或大文件？<a href="' + base(manual.url) + '#check">切换到服务器模式</a>（' + (manual.label || manual.url) + '）。'; hint.hidden = false; }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

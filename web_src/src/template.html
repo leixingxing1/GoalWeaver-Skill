@@ -12,7 +12,7 @@
 </head>
 <body>
 <header class="top">
-  <div class="org-bar"><div class="wrap"><span class="org-cn">西安交通大学 人工智能学院</span><span class="org-lab">类脑决策与具身智能实验室</span><span class="org-en">Brain-inspired Decision &amp; Embodied Intelligence Lab, Xi’an Jiaotong University</span><div class="mode" id="mode"><i></i><span>浏览器本地模式</span></div></div></div>
+  <div class="org-bar"><div class="wrap"><span class="org-cn">西安交通大学 人工智能学院</span><span class="org-lab">类脑决策与具身智能实验室</span><span class="org-en">Brain-inspired Decision &amp; Embodied Intelligence Lab, Xi’an Jiaotong University</span><div class="mode" id="mode"><i></i><span>浏览器本地模式</span></div><a class="mode-switch" id="mode-switch" hidden></a></div></div>
   <div class="wrap navrow">
     <a class="brand" href="#home" aria-label="织径 GoalWeaver 首页"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 24 C10 24 10 8 16 8 S22 24 28 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M4 16 C10 16 12 26 16 26 S22 6 28 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".55"/><circle cx="4" cy="24" r="2.6" fill="currentColor"/><circle cx="28" cy="6" r="2.6" fill="currentColor"/></svg><b>织径</b><span class="brand-en">GoalWeaver</span><span class="brand-tag">具身智能离线数据与目标学习平台</span></a>
     <nav class="nav" aria-label="主导航">
@@ -118,7 +118,7 @@
       <div>
         <label class="drop" id="drop">
           <h2>拖入数据文件</h2>
-          <p id="drop-formats">支持 .npz、numpy 数组打包的 .zip、.csv、.json；也可以拖入命令行生成的报告 JSON</p>
+          <p id="drop-formats">支持 .npz、numpy 数组打包的 .zip、.csv、.json；也可以拖入命令行生成的报告 JSON</p><p class="muted small" id="server-hint" hidden></p>
           <span class="btn-ghost" style="margin-top:10px">选择文件</span>
           <input type="file" id="file" accept=".npz,.zip,.csv,.tsv,.txt,.json,.hdf5,.h5,.parquet">
         </label>
@@ -316,6 +316,7 @@ python3 -m reachscope analyze antmaze-large-navigate-v0.npz --goal-dims 0,1 --do
 <dialog id="ep-dialog"><div class="dlg-head"><h3 id="ep-title">Episode</h3><button class="btn-ghost btn-sm" id="ep-close" type="button">关闭</button></div><div class="dlg-body" id="ep-body"></div></dialog>
 <dialog id="login-dialog" class="login-dlg" aria-labelledby="login-title"><div class="dlg-head"><h3 id="login-title">登录织径 GoalWeaver</h3><button class="btn-ghost btn-sm" id="login-close" type="button">关闭</button></div><div class="dlg-body" id="login-body"></div></dialog>
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+<script>window.GW_CONFIG = /*CONFIG*/{};</script>
 <script id="rs-core">/*CORE*/</script>
 <script>/*UI*/</script>
 </body>

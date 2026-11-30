@@ -1,0 +1,9 @@
+{
+  "_comment": "GoalWeaver servers that a static copy of the platform (GitHub Pages) hands visitors over to. https addresses are probed and opened automatically when reachable; http addresses (e.g. a lab-internal IP) appear as a 'switch to server mode' link, because browsers block an https page from calling an http server. Edit, then run: python web_src/build.py",
+  "servers": [
+    {
+      "url": "http://10.10.10.132:8765/",
+      "label": "实验室内网 GPU 服务器（8 × RTX A6000）"
+    }
+  ]
+}
